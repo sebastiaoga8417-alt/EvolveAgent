@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Automation - Interface de Teste</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .sessions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .session-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .session-item h3 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .session-item p {
+            font-size: 12px;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .session-item .session-id {
+            font-family: monospace;
+            background: #e9ecef;
+            padding: 5px;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Facebook Business Automation</h1>
+            <p>Interface de Teste e Controle</p>
+        </div>
+
+        <!-- Status da Conexão -->
+        <div class="card">
+            <h2>📡 Status da Conexão</h2>
+            <div class="form-group">
+                <label for="apiUrl">URL da API:</label>
+                <input type="text" id="apiUrl" value="http://localhost:8888/api/v1/facebook-automation">
+            </div>
+            <button onclick="checkConnection()">Verificar Conexão</button>
+            <div id="connectionStatus"></div>
+        </div>
+
+        <!-- Sessões Ativas -->
+        <div class="card">
+            <h2>👥 Sessões Ativas</h2>
+            <button onclick="loadSessions()">Atualizar Sessões</button>
+            <button onclick="autoSelectSession()">Auto-Selecionar Sessão</button>
+            <div id="sessionsContainer"></div>
+        </div>
+
+        <!-- Ações -->
+        <div class="card">
+            <h2>🎯 Ações</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('create')">Criar Anúncios</button>
+                <button class="tab" onclick="switchTab('edit')">Editar</button>
+                <button class="tab" onclick="switchTab('budget')">Ajustar Orçamento</button>
+                <button class="tab" onclick="switchTab('test')">Testar</button>
+            </div>
+
+            <!-- Tab: Criar Anúncios -->
+            <div id="createTab" class="tab-content active">
+                <div class="form-group">
+                    <label for="sessionId">Session ID:</label>
+                    <input type="text" id="sessionId" placeholder="Será preenchido automaticamente">
+                </div>
+
+                <div class="form-group">
+                    <label for="adsJson">JSON dos Anúncios:</label>
+                    <textarea id="adsJson" placeholder='[
+  {
+    "campaignName": "Minha Campanha",
+    "adSetName": "Conjunto 1",
+    "adName": "Anúncio 1",
+    "budget": 50.00,
+    "creative": {
+      "primaryText": "Texto do anúncio",
+      "headline": "Título",
+      "description": "Descrição"
+    }
+  }
+]'></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button onclick="createAds()">Criar Anúncios</button>
+                    <button onclick="fillExampleAds()">Preencher Exemplo</button>
+                </div>
+
+                <div id="createResult"></div>
+            </div>
+
+            <!-- Tab: Editar -->
+            <div id="editTab" class="tab-content">
+                <div class="form-group">
+                    <label for="editAdIds">IDs dos Anúncios (separados por vírgula):</label>
+                    <input type="text" id="editAdIds" placeholder="12345, 67890, 11111">
+                </div>
+
+                <div class="form-group">
+                    <label for="editUpdates">Atualizações (JSON):</label>
+                    <textarea id="editUpdates" placeholder='{"status": "PAUSED"}'></textarea>
+                </div>
+
+                <button onclick="editAds()">Editar Anúncios</button>
+                <div id="editResult"></div>
+            </div>
+
+            <!-- Tab: Ajustar Orçamento -->
+            <div id="budgetTab" class="tab-content">
+                <div class="form-group">
+                    <label for="budgetAdIds">IDs dos Anúncios (separados por vírgula):</label>
+                    <input type="text" id="budgetAdIds" placeholder="12345, 67890">
+                </div>
+
+                <div class="form-group">
+                    <label for="percentage">Porcentagem (%):</label>
+                    <input type="number" id="percentage" value="20" min="0" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="operation">Operação:</label>
+                    <select id="operation">
+                        <option value="increase">Aumentar</option>
+                        <option value="decrease">Diminuir</option>
+                    </select>
+                </div>
+
+                <button onclick="adjustBudget()">Ajustar Orçamento</button>
+                <div id="budgetResult"></div>
+            </div>
+
+            <!-- Tab: Testar -->
+            <div id="testTab" class="tab-content">
+                <p>Teste a automação para verificar se tudo está funcionando corretamente.</p>
+                <button onclick="testAutomation()">Executar Teste</button>
+                <div id="testResult"></div>
+            </div>
+        </div>
+
+        <!-- Resultados de Comandos -->
+        <div class="card">
+            <h2>📊 Resultado do Último Comando</h2>
+            <div class="form-group">
+                <label for="commandId">Command ID:</label>
+                <input type="text" id="commandId" placeholder="Será preenchido automaticamente">
+            </div>
+            <button onclick="checkCommandResult()">Verificar Resultado</button>
+            <div id="commandResult"></div>
+        </div>
+    </div>
+
+    <script>
+        let API_URL = 'http://localhost:8888/api/v1/facebook-automation';
+
+        // Atualizar URL da API
+        document.getElementById('apiUrl').addEventListener('change', (e) => {
+            API_URL = e.target.value;
+        });
+
+        // Trocar tabs
+        function switchTab(tabName) {
+            // Desativa todas as tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // Ativa a tab selecionada
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // Verificar conexão
+        async function checkConnection() {
+            const statusDiv = document.getElementById('connectionStatus');
+            statusDiv.innerHTML = '<div class="status info">Verificando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/sessions`);
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = `<div class="status success">✅ Conectado! ${data.sessions.length} sessão(ões) ativa(s)</div>`;
+                } else {
+                    statusDiv.innerHTML = '<div class="status error">❌ Erro na conexão</div>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Carregar sessões
+        async function loadSessions() {
+            const container = document.getElementById('sessionsContainer');
+            container.innerHTML = '<div class="status info">Carregando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/sessions`);
+                const data = await response.json();
+
+                if (data.success && data.sessions.length > 0) {
+                    container.innerHTML = '<div class="sessions-list">' +
+                        data.sessions.map(session => `
+                            <div class="session-item">
+                                <h3>📱 Sessão Ativa</h3>
+                                <p><strong>ID:</strong></p>
+                                <p class="session-id">${session.id}</p>
+                                <p><strong>URL:</strong> ${session.url}</p>
+                                <p><strong>Conectada em:</strong> ${new Date(session.connected_at).toLocaleString()}</p>
+                                <button onclick="selectSession('${session.id}')">Usar Esta Sessão</button>
+                            </div>
+                        `).join('') +
+                        '</div>';
+                } else {
+                    container.innerHTML = '<div class="status error">❌ Nenhuma sessão ativa. Abra o Facebook Business Manager com Tampermonkey.</div>';
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Selecionar sessão
+        function selectSession(sessionId) {
+            document.getElementById('sessionId').value = sessionId;
+            alert(`Sessão selecionada: ${sessionId}`);
+        }
+
+        // Auto-selecionar primeira sessão
+        async function autoSelectSession() {
+            try {
+                const response = await fetch(`${API_URL}/sessions`);
+                const data = await response.json();
+
+                if (data.success && data.sessions.length > 0) {
+                    const sessionId = data.sessions[0].id;
+                    document.getElementById('sessionId').value = sessionId;
+                    alert(`Sessão auto-selecionada: ${sessionId}`);
+                } else {
+                    alert('Nenhuma sessão ativa encontrada!');
+                }
+            } catch (error) {
+                alert(`Erro: ${error.message}`);
+            }
+        }
+
+        // Preencher exemplo de anúncios
+        function fillExampleAds() {
+            const example = [
+                {
+                    "campaignName": "Campanha Teste",
+                    "adSetName": "Conjunto Exemplo",
+                    "adName": "Anúncio Exemplo 1",
+                    "budget": 50.00,
+                    "creative": {
+                        "primaryText": "Este é um anúncio de teste!",
+                        "headline": "Título do Anúncio",
+                        "description": "Descrição curta"
+                    }
+                }
+            ];
+
+            document.getElementById('adsJson').value = JSON.stringify(example, null, 2);
+        }
+
+        // Criar anúncios
+        async function createAds() {
+            const sessionId = document.getElementById('sessionId').value;
+            const adsJson = document.getElementById('adsJson').value;
+            const resultDiv = document.getElementById('createResult');
+
+            if (!sessionId) {
+                resultDiv.innerHTML = '<div class="status error">❌ Selecione uma sessão primeiro!</div>';
+                return;
+            }
+
+            let ads;
+            try {
+                ads = JSON.parse(adsJson);
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="status error">❌ JSON inválido!</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="status info">Enviando comando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/create-ads`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId, ads })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('commandId').value = data.commandId;
+                    resultDiv.innerHTML = `<div class="status success">✅ Comando enviado! ID: ${data.commandId}</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="status error">❌ Erro: ${data.message || 'Desconhecido'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Editar anúncios
+        async function editAds() {
+            const sessionId = document.getElementById('sessionId').value;
+            const adIds = document.getElementById('editAdIds').value.split(',').map(id => id.trim());
+            const updatesJson = document.getElementById('editUpdates').value;
+            const resultDiv = document.getElementById('editResult');
+
+            if (!sessionId) {
+                resultDiv.innerHTML = '<div class="status error">❌ Selecione uma sessão!</div>';
+                return;
+            }
+
+            let updates;
+            try {
+                updates = JSON.parse(updatesJson);
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="status error">❌ JSON de updates inválido!</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="status info">Enviando comando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/edit-ads`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId, adIds, updates })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('commandId').value = data.commandId;
+                    resultDiv.innerHTML = `<div class="status success">✅ Comando enviado!</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="status error">❌ Erro: ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Ajustar orçamento
+        async function adjustBudget() {
+            const sessionId = document.getElementById('sessionId').value;
+            const adIds = document.getElementById('budgetAdIds').value.split(',').map(id => id.trim());
+            const percentage = parseFloat(document.getElementById('percentage').value);
+            const operation = document.getElementById('operation').value;
+            const resultDiv = document.getElementById('budgetResult');
+
+            if (!sessionId) {
+                resultDiv.innerHTML = '<div class="status error">❌ Selecione uma sessão!</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="status info">Enviando comando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/adjust-budget`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId, adIds, percentage, operation })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('commandId').value = data.commandId;
+                    resultDiv.innerHTML = `<div class="status success">✅ Comando enviado!</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="status error">❌ Erro: ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Testar automação
+        async function testAutomation() {
+            const sessionId = document.getElementById('sessionId').value;
+            const resultDiv = document.getElementById('testResult');
+
+            if (!sessionId) {
+                resultDiv.innerHTML = '<div class="status error">❌ Selecione uma sessão!</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="status info">Testando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/test-automation?sessionId=${sessionId}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('commandId').value = data.commandId;
+                    resultDiv.innerHTML = `<div class="status success">✅ Teste enviado!</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="status error">❌ Erro: ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Verificar resultado do comando
+        async function checkCommandResult() {
+            const commandId = document.getElementById('commandId').value;
+            const resultDiv = document.getElementById('commandResult');
+
+            if (!commandId) {
+                resultDiv.innerHTML = '<div class="status error">❌ Informe o Command ID!</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="status info">Verificando...<span class="loading"></span></div>';
+
+            try {
+                const response = await fetch(`${API_URL}/commands/${commandId}/result`);
+                const data = await response.json();
+
+                if (data.success && data.result) {
+                    resultDiv.innerHTML = `<div class="status success">✅ Resultado encontrado!</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = '<div class="status info">⏳ Resultado ainda não disponível. Aguarde alguns segundos.</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status error">❌ Erro: ${error.message}</div>`;
+            }
+        }
+
+        // Auto-load ao carregar página
+        window.addEventListener('load', () => {
+            checkConnection();
+            loadSessions();
+        });
+    </script>
+</body>
+</html>

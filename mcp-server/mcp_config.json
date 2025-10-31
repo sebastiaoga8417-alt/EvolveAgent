@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "facebook-automation": {
+      "command": "python",
+      "args": [
+        "/home/user/EvolveAgent/mcp-server/facebook_automation_mcp.py"
+      ],
+      "description": "MCP server para automatização do Facebook Business Manager"
+    }
+  }
+}
