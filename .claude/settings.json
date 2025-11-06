@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "uv run ./.claude/hooks/send_event.py --source-app 'EvolveAgent' --event-type 'PreToolUse' --summarize"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "uv run ./.claude/hooks/send_event.py --source-app 'EvolveAgent' --event-type 'PostToolUse' --summarize"
+      }
+    ],
+    "Notification": [
+      {
+        "type": "command",
+        "command": "uv run ./.claude/hooks/send_event.py --source-app 'EvolveAgent' --event-type 'Notification' --summarize"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "uv run ./.claude/hooks/send_event.py --source-app 'EvolveAgent' --event-type 'Stop'"
+      }
+    ]
+  }
+}

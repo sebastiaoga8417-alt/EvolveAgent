@@ -1,0 +1,10 @@
+[project]
+name = "observability-hooks"
+version = "1.0.0"
+description = "Claude Code hooks for multi-agent observability"
+requires-python = ">=3.8"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

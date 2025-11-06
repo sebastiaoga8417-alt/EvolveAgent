@@ -1,0 +1,17 @@
+{
+  "name": "@evolve-agent/server",
+  "version": "1.0.0",
+  "description": "Multi-Agent Observability Server",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "elysia": "^1.0.0",
+    "@elysiajs/cors": "^1.0.0"
+  },
+  "devDependencies": {
+    "bun-types": "latest"
+  }
+}
